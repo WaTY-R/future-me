@@ -1,50 +1,33 @@
-# MorePage — integration handoff
+# More / In the making
 
-Self-contained React page module. Shared starting commit: `4d3eec09b572191f926d503579e507cf96a2e77b`. README.md and TASK.md were also read from GitHub's current `main`; both matched the planning contract. The later LICENSE change on main is outside this branch's scope.
+The second half of Future / Me follows Davit and Suren from a shared project to possible future work. The same turbine becomes a connector between their names, an exploded drawing for the learning sequence, a set of wireframe studies and a closing frame.
 
-## Connect the page
+## Integration
 
-```jsx
-import MorePage from './more/MorePage.jsx';
+`src/main.jsx` already loads the default export from `src/more/MorePage.jsx` and supplies the main landmark. The component takes no props. Vite builds a directory index at `dist/more/index.html`. Open `/future-me/more/` directly. The two home links use the shell’s existing `#/` handler. The chapter links use ordinary fragments, including `#more-evolution`. Initial fragment resolution accounts for the lazy module.
 
-// Render when the application's route is /more:
-<MorePage />
+The module reuses the existing `useMotion` hook, font files, grain and W mark. It loads two new local textures through `import.meta.env.BASE_URL`, `public/more/engine.webp` (1254 × 1254, 406,336 bytes) and public/more/registration.webp (1440 × 1440, 50,888 bytes). The scale is rasterized to avoid repainting hundreds of tiny SVG dashes per frame in Firefox. The original AI-generated turbine render was encoded as WebP with its alpha channel. No additional runtime dependencies or external requests are required.
+
+## Choreography and cost
+
+- `Engine.jsx` separates the casing, rotor and hub into independently pivoted planes with calibrated markings. The opening uses word masks, staggered seating and a scan line. A fine pointer tilts the assembly. **Exploded view** and **Reassemble** work with a keyboard or touch.
+- `useSequence.js` coalesces scroll, resize and pointer input into animation frames. It reads chapter bounds before writing progress, without updating React on every frame. The idle page has no continuous JavaScript render loop. Scroll stays native. Effect cleanup releases listeners, the observer, frame callbacks and the short performance probe.
+- `Drawings.jsx` draws the learning sequence and batches projected cross sections into two paths per study. Only the selected study mounts. Arrow keys wrap between tabs, Home and End select the extremes, and Tab enters the active panel.
+- `more.css` controls the relative timing. Continuous scene effects pause off screen. The mobile layout reduces particles and mesh motion. Two short samples during the opening check for repeated slow frames. The lighter mode preserves the rotor, direct interaction and chapter transformations while reserving the full depth stack for explicit inspection. The static poses and manual controls remain usable with motion disabled.
+- **Motion** shares its setting with the homepage. A system request for reduced motion overrides that preference. No audio plays.
+
+## Editorial review
+
+Davit Ayvazyan / WaTY and Suren Ayvazyan / RZY are making this site together. The copy uses Davit’s first-person voice from Home. Confirm the proposed wording with Davit, especially the mobile layout experiment (Ask, Explore, Refine), studying movement frame by frame, making a timing tool, swapping unfinished designs with Suren, and the hope of another joint project. These are hypothetical examples and aspirations. The rail represents reading position.
+
+## Reproduce the checks
+
+Use the repository root with Node 22.12+ and installed Playwright browsers.
+
+```sh
+npm ci
+npm run build
+npm test
 ```
 
-Requires React 18+ (uses useId) and JSX/CSS support in the host build. No props, extra packages, global styles, external fonts, network requests, or public assets. The CSS is imported by the component. All classes, custom properties, and keyframes use the `more-` prefix. The root is an article, so the host can supply its own main landmark. The module includes its own small header/footer; the host should avoid duplicating those on this route. It does not set document title, own the app root, intercept history, or lock scrolling. The integrator owns route metadata and route-change focus handling. Visible content is English, with `lang="en"` on the article.
-
-## GitHub Pages contract
-
-The main owner should set Vite `base: '/future-me/'` and provide hash routing for `/more`. Expected project address: `https://waty-r.github.io/future-me/#/more` (confirm the actual Pages URL after publication is configured). MorePage itself does not import or require a routing library. Its three home links use `href="#/"`, which preserves `/future-me/`. In-page story controls scroll and focus locally without replacing the routing hash. No root-relative resource paths are present.
-
-Do not use history routing without a separately verified Pages fallback. The page's home links currently expect hash routing; coordinate their adaptation if another solution is chosen. Publication configuration and deployment are deliberately left to the main owner after integration and team approval.
-
-## Content requiring Davit's confirmation
-
-Verified source material covers Davit's name/alias, learning journey in general, the shared project with Suren/RZY, and a future-oriented concept. It contains no approved biography, dates, technologies, qualifications, employment, achievements, portrait, social accounts, or contact details. None have been added.
-
-The following are editorial proposals, explicitly presented as possibilities or aspirations, and need Davit's approval before publication:
-
-- The suggested learning rhythm “Ask / Explore / Refine”; this is not claimed to be his existing process.
-- The “Understand” direction: deeper understanding and better questions.
-- The “Create” direction: an ambition to make useful, thoughtful digital experiences.
-- The “Grow together” direction: future learning, exchanging perspectives, and creating together with Suren.
-- The English voice, “More than a name” headline, and associated editorial language.
-
-## Validation performed
-
-PASS — isolated production fixture using existing React 19.3.1 and Vite 7.3.8, no dependencies installed into this repository. The temporary fixture and screenshots live outside the checkout, not as a second application in this branch. Vite generated hashed JS/CSS under `/future-me/assets/`; Chromium headless served that production output locally at `/future-me/#/more`.
-
-PASS — direct opening and refresh of the hash URL; all observed resource requests stayed under `/future-me/`, no page errors or HTTP errors. Local home links resolve to `/future-me/#/`. The fixture is intentionally only a component mount: it does not prove the future host router renders the correct home page.
-
-PASS — widths 320, 375, 768, 1440 CSS pixels: no document horizontal overflow or clipped checked headings, paragraphs, or tabs. Desktop and 375 px full-page screenshots visually inspected. This is browser emulation, not physical-device testing.
-
-PASS — keyboard skip control moves focus to the story; story CTA preserves `#/more`; tabs support ArrowLeft/ArrowRight, Home/End and roving tab focus; selected panels expose the matching content. Pause/resume controls animation state. Reduced-motion emulation disables orbital, ticker, reveal and panel animations. Content is visible before IntersectionObserver runs and if it is unavailable; observer is cleaned up on unmount. React StrictMode fixture rendered without errors.
-
-NOT RUN — repository-wide production build, actual main-to-more navigation, host routing/metadata, shared global-style compatibility, real GitHub Pages refresh, Safari/Firefox, screen reader, physical mobile device, and measured mobile performance. At delivery the agreed base has no application scaffold or package manifest; these are integration checks for the main owner. No merge or deployment was performed.
-
-## Motion and accessibility notes
-
-Decorative motion is CSS transform-based: three rotating rings, a marquee, once-per-section reveals, and panel entrances. The always available pause button stops motion unless the OS already requests reduced motion, in which case animation is disabled and the redundant button is hidden. Pointer hover is supplementary. Nothing waits for animation to become readable or interactive. Reveals and panel entrances remain fully visible when motion is paused. Native document scrolling is preserved.
-
-Before merging/squashing, preserve both agreed Co-authored-by trailers from the branch commit. Do not merge this branch before the main scaffold and integrated route checks are ready.
+For a static check without SPA fallback, start `node tests/static.mjs` after the build. Open `http://127.0.0.1:4178/future-me/`, follow More and refresh. Test a direct visit to `/future-me/more/`, both return links, chapter fragments, skip focus, engine assembly and all three tabs. Switch Motion off, refresh, return home and check the same preference there. Repeat with system reduced motion. Check the opening, diagram, panels and finale at 320, 375, 390, 768, 1366 and 1920 CSS pixels.
