@@ -1,77 +1,25 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { Arrow, Header, useMotion } from './Controls'
+import { useChapters, useDeparture, useEntrance, usePointer, useQuality } from './useCinema'
+import Sculpture from './Sculpture'
 import './home.css'
+import './cinema.css'
 
 const repository = 'https://github.com/WaTY-R/future-me'
 
-function useChapters() {
-  const [active, setActive] = useState('home')
-  useEffect(() => {
-    const sections = document.querySelectorAll('.chapter')
-    // The browser may resolve a shared fragment before React mounts its target.
-    if (window.scrollY === 0 && location.hash) {
-      const target = document.getElementById(location.hash.slice(1))
-      if (target?.matches('.chapter')) target.scrollIntoView({ behavior: 'instant' })
-    }
-    const observer = new IntersectionObserver(entries => {
-      for (const { target, isIntersecting } of entries) {
-        if (isIntersecting) {
-          target.classList.add('visible')
-          setActive(target.id)
-        }
-      }
-    }, { rootMargin: '-40% 0px -40% 0px' })
-    sections.forEach(section => observer.observe(section))
-    return () => observer.disconnect()
-  }, [])
-  return active
-}
-
-function Sculpture({ animate }) {
-  const frame = useRef(null)
-  useEffect(() => {
-    if (!animate || !matchMedia('(hover: hover) and (pointer: fine)').matches) return
-    const scene = frame.current
-    function tilt({ clientX, clientY }) {
-      const x = clientX / window.innerWidth - 0.5
-      const y = clientY / window.innerHeight - 0.5
-      scene.style.transform = `perspective(1000px) translate(${x * 22}px, ${y * 16}px) rotateY(${x * 6}deg) rotateX(${-y * 5}deg)`
-    }
-    window.addEventListener('pointermove', tilt)
-    return () => {
-      window.removeEventListener('pointermove', tilt)
-      scene.style.removeProperty('transform')
-    }
-  }, [animate])
-
-  return (
-    <div className="sculpture" aria-hidden="true">
-      <div className="scene" ref={frame}>
-        <img src={import.meta.env.BASE_URL + 'waty.webp'} alt="" fetchPriority="high" />
-        <div className="reflection" />
-      </div>
-      {Array.from({ length: 16 }, (_, i) => (
-        <i key={i} className="ember" style={{
-          left: (i * 37 % 97) + '%', top: (26 + i * 31 % 65) + '%',
-          animationDelay: -i * 1.53 + 's', animationDuration: (6 + i % 5) + 's',
-        }} />
-      ))}
-    </div>
-  )
-}
-
-function Intro({ animate }) {
+function Intro({ opening, skip }) {
   return (
     <section className="chapter intro" id="home" tabIndex={-1} aria-label="Introduction">
-      <Sculpture animate={animate} />
+      <div className="grid" aria-hidden="true" />
+      <Sculpture />
       <div className="identity">
-        <p className="eyebrow enter">Davit Ayvazyan</p>
+        <p className="eyebrow">Davit Ayvazyan</p>
         <h1 aria-label="WaTY">
           {'WaTY'.split('').map(letter => <span aria-hidden="true" key={letter}>{letter}</span>)}
           <span aria-hidden="true" className="period" />
         </h1>
-        <p className="summary enter">A look at what I’m learning, what I’m building, and where I want to go next.</p>
-        <div className="links enter">
+        <p className="summary">A look at what I’m learning, what I’m building, and where I want to go next.</p>
+        <div className="links">
           <a className="action" href="#about">About me <Arrow direction="down" /></a>
           <a className="text-link" href={repository}>GitHub <Arrow direction="diagonal" /></a>
         </div>
@@ -79,6 +27,7 @@ function Intro({ animate }) {
       <div className="rail">
         <a href="#about"><Arrow direction="down" />Scroll to explore</a>
         <div className="rule" />
+        {opening && <button type="button" onClick={skip} className="skip-intro">Skip intro <span aria-hidden="true">Esc</span></button>}
         <span className="index"><b>01</b> / 03</span>
       </div>
     </section>
@@ -96,6 +45,8 @@ function Blueprint() {
         <g className="guides">
           <path d="M250 0v350M0 175h500M30 30l440 290M30 320 470 30" />
           <circle cx="250" cy="175" r="148" />
+          <path className="leads" d="M14 90H110L190 170M486 258H376L304 186" />
+          <path className="datum" d="M10 90h11m-5.5-5.5v11M480 258h11m-5.5-5.5v11" />
         </g>
         <g transform="translate(250 175) matrix(.96 -.26 .24 .52 0 0)">
           {Array.from({ length: 7 }, (_, i) => (
@@ -144,17 +95,24 @@ function Future() {
 }
 
 export default function Home() {
-  const active = useChapters()
+  const root = useRef(null)
   const motion = useMotion()
+  const quality = useQuality(motion.enabled)
+  const [opening, skip] = useEntrance(motion.enabled)
+  const active = useChapters(root, motion.enabled, quality)
+  usePointer(root, motion.enabled, active, quality === 'compact')
+  const depart = useDeparture(root, motion.enabled)
   return (
-    <div className="experience" data-active={active} data-motion={motion.enabled}>
+    <div className="experience" ref={root} data-active={active} data-motion={motion.enabled}
+      data-quality={quality} data-opening={opening} onClick={depart}>
       <a className="skip" href="#home">Skip navigation</a>
       <Header active={active} motion={motion} />
       <main>
-        <Intro animate={motion.enabled && active === 'home'} />
+        <Intro opening={opening} skip={skip} />
         <About />
         <Future />
       </main>
+      <div className="iris" aria-hidden="true"><i /><i /><i /></div>
     </div>
   )
 }
