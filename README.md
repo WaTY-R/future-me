@@ -11,6 +11,12 @@ An industrial red and graphite identity, strong typography, layered movement, re
 
 Present aspirations as aspirations; do not invent experience, achievements, or skills. Use only verified links and approved content.
 
+## Homepage motion
+
+The W uses three clipped metal layers, a stationary floor and an SVG reference dial. They all use the original composition in `public/waty.webp`. The opening runs once per tab session. Press Escape, use **Skip intro** or scroll to finish it immediately. Direct chapter links bypass it. The **Motion** switch persists across visits. Reduced motion takes precedence and skips the transition to More.
+
+The desktop view responds to pointer movement and scroll speed. Narrow or coarse-pointer layouts omit the tilt and magnet effects. A short frame sample can reduce the effect count on slower desktops. See [the homepage review](docs/home/README.md) for screenshots, checks and integration notes.
+
 ## Run locally
 
 Use Node.js 22.12 or newer and npm. From the repository root, run
@@ -45,7 +51,9 @@ $env:PW_CHANNEL = 'msedge'
 npm test
 ```
 
-Tests cover static navigation and refresh, the mobile menu, keyboard navigation, motion preferences, responsive sizing and automated accessibility checks with axe.
+For Firefox, install the Playwright browser with `npx playwright install firefox` and run `npm test -- --browser=firefox`. Unset `PW_CHANNEL` first if you used Edge.
+
+Tests cover entrance skipping, static navigation and refresh, the mobile menu, keyboard navigation, motion preferences, responsive sizing and automated accessibility checks with axe.
 
 ## Paths and integration
 

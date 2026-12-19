@@ -75,6 +75,7 @@ export function Header({ active, motion }) {
   return (
     <header ref={header} className={'masthead' + (open ? ' expanded' : '')}
       onClick={event => { if (event.target.closest('a')) setOpen(false) }}>
+      <div className="progress" aria-hidden="true" />
       <Brand />
       <button ref={menu} className="menu-button" aria-controls="navigation"
         aria-expanded={open} aria-label="Menu" onClick={() => setOpen(!open)}>
